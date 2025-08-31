@@ -1,0 +1,80 @@
+'use client'
+
+import { useLayoutEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+import { navigation, Navigation } from "@/data/navigation";
+import Logo from "../Logo";
+import { desktopStyles,
+         burgerMenuStyles,
+         mobileStyles,
+         headerMainStyles } from "./styles";
+import clsx from "clsx";
+
+const ScrollY:number = 20;
+
+const Header = () => {
+    const [mobileOpen, setMobileOpen] = useState<boolean>(false);
+    const [isScrolled, setIsScrolled] = useState<boolean>(false);
+
+    const pathname = usePathname();
+    const isHome = pathname === "/"
+
+    const toggleMobileMenu = ():void => {
+        setMobileOpen(!mobileOpen)
+    }
+    
+    useLayoutEffect(() => {
+        const handleScroll = ():void => {
+            setIsScrolled(window.scrollY >= ScrollY)
+        }
+        handleScroll()
+
+        document.addEventListener('scroll', handleScroll);
+        
+        return () => document.removeEventListener('scroll', handleScroll)
+    }, [])
+    
+    const dynamicHeaderStyles = clsx({
+        "bg-[rgba(0,0,0,95%)]": !isHome || isScrolled || mobileOpen
+    })
+
+    return(
+        <header className={`${dynamicHeaderStyles} ${headerMainStyles}`}>
+            <div className="w-20">
+                <Logo/>
+            </div>
+
+            <nav>
+                <div className={desktopStyles}>
+                    {navigation.map((item:Navigation) => <Link className="capitalize" key={item.name} href={item.path}>{item.name}</Link>)}
+                </div>
+
+                 <div className={burgerMenuStyles}>
+                    <button onClick={toggleMobileMenu} className="w-[35px] h-[35px]">
+                        <div className="grid flex-col justify-items-center gap-1.5">
+                            <span className={`h-[2px] w-7 rounded-full bg-white duration-300 ease-in-out ${mobileOpen ? 'rotate-45 translate-y-2' : ''}`}/>
+                            <span className={`h-[2px] w-7 rounded-full bg-white duration-300 ease-in ${mobileOpen ? 'scale-x-0' : ''}`}/>
+                            <span className={`h-[2px] w-7 rounded-full bg-white duration-300 ease-in-out ${mobileOpen ? '-rotate-45 -translate-y-2' : ""}`}/>
+                        </div>
+                    </button>
+                </div>
+ 
+                <ul className={`${mobileStyles}
+                                ${dynamicHeaderStyles} 
+                                duration-300 ease-in-out
+                                ${mobileOpen ? "opacity-100 visible" : "opacity-0 invisible"}
+                                `}>
+                    {navigation.map((item:Navigation) => (
+                        <li key={item.name}>
+                            <Link className="capitalize" onClick={() => setMobileOpen(false)} href={item.path}>{item.name}</Link>
+                        </li>)
+                    )}
+                </ul>
+            </nav>
+        </header>
+    )
+}
+
+export default Header

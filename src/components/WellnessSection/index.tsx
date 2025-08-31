@@ -1,0 +1,41 @@
+import { babes } from "@/app/fonts";
+import Products from "../Products";
+import Link from "next/link";
+import { motion, useInView } from "framer-motion";
+import { wellnessContainerStyles, 
+         wellnessTextWrapperStyles, 
+         wellnessButtonStyles,
+         productContainer } from "./styles";
+import { useRef } from "react";
+import { productVisibility } from "./animation";
+
+const WellnessSection = () => {
+    const ref = useRef(null)
+    const isInView = useInView(ref, {once: true})
+
+    return(
+        <section className="relative overflow-hidden">
+            <div className={wellnessContainerStyles}>
+                <div className={wellnessTextWrapperStyles}>
+                    <h2 className={`${babes.className} text-5xl text-[#1F1F1F] uppercase max-[1201]:text-6xl`}>Invest in Your Health Today</h2>
+                    <p className="text-[16px] max-sm:text-[14px]">
+                        Your body is your most valuable asset. Start building long-term strength, energy, and resilience — one healthy
+                        choice at a time. Small daily actions lead to powerful results. Make your health a priority, starting now.
+                    </p>
+                    <Link className={wellnessButtonStyles} href="/programs">Find Your Plan</Link>
+                </div>
+                <motion.div
+                    ref={ref}
+                    className={productContainer}
+                    variants={productVisibility}
+                    initial='hidden'
+                    animate={isInView ? "visible" : "hidden"}
+                >
+                    <Products showArrows={true} showDescription={false} showBuy={false}/>
+                </motion.div>
+            </div>
+        </section>
+    )
+}
+
+export default WellnessSection
